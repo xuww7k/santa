@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Тайный Санта</title>
+<meta name="description" content="Тайный Санта: вишлист, жеребьёвка и секретный подарок по PIN-коду">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: тёплый, праздничный, простой — для школьников
+   IDEA: ёлочная гирлянда над классом; подарок, который открывается только своим PIN
+   PICTURE: хвойная шапка со снегом и гирляндой; коробка-подарок с лентой
+   COLOUR and TYPE: хвоя #0f4a36, клюква #c41e3a, золото #e9b949, снег; Unbounded + Nunito
+   LAYOUT: шапка, два шага для ученика, отдельная страница организатора; на телефоне всё в столбик */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf6,#0a1a14);--card:light-dark(#fff,#11281f);--ink:light-dark(#13251e,#eef4f0);
+--mute:light-dark(#566760,#9db3a9);--line:light-dark(#e2e6de,#21413a);--pine:light-dark(#0f4a36,#0d3527);
+--redbg:light-dark(#c41e3a,#d3243f);--red:light-dark(#c41e3a,#ff5c70);--gold:#e9b949;--soft:light-dark(#f1f5f0,#0e221b)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Nunito,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+.hero{position:relative;background:var(--pine);color:#fff;padding:96px max(5vw,16px) 40px;overflow:hidden}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.garland{position:absolute;left:0;top:0;width:100%;height:90px}
+.hero-in{position:relative;max-width:1100px;margin:0 auto}
+.hero h1{font-size:clamp(32px,6vw,52px);font-weight:800}
+.hero p{margin:8px 0 0;color:#d7ebe1;font-size:17px;max-width:60ch}
+main{max-width:1100px;margin:0 auto;padding:28px max(5vw,16px) 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.card h2{font-size:22px}
+.step{display:inline-block;background:var(--redbg);color:#fff;border-radius:99px;font-weight:800;font-size:13px;padding:3px 10px;margin-bottom:10px}
+.lead{color:var(--mute);margin:8px 0 0;max-width:65ch}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.fields{display:grid;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input,textarea{font:16px Nunito,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;min-height:46px;width:100%}
+textarea{min-height:100px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+label{display:block;font-weight:700;font-size:14px;margin:0 0 6px}
+.pin{letter-spacing:.5em;font-size:22px;font-weight:800;text-align:center;max-width:220px}
+.btn{border-radius:12px;padding:11px 18px;min-height:46px;font:800 16px Nunito,sans-serif;cursor:pointer;background:var(--soft);color:var(--ink);border:1.5px solid var(--line);white-space:nowrap}
+.btn.p{background:var(--redbg);color:#fff;border-color:transparent}
+.btn.g{background:var(--pine);color:#fff;border-color:transparent}
+.btn.s{min-height:40px;padding:7px 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.link{background:none;border:0;color:var(--red);padding:6px 4px;min-height:40px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin-bottom:8px}
+.code{font:13px/1.4 ui-monospace,Menlo,monospace;word-break:break-all}
+.note{font-size:14px;color:var(--mute);margin:0}
+.warn{background:light-dark(#fff4d6,#3a2f10);border-radius:12px;padding:10px 14px;font-size:14px}
+.list{list-style:none;margin:10px 0 0;padding:0}
+.list li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+.list small{display:block;color:var(--mute)}
+.big{font:800 clamp(22px,4vw,30px) Unbounded,sans-serif}
+.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:18px}
+.center{text-align:center}.center .foot{justify-content:center}.center .pin{margin:0 auto}
+.box{position:relative;width:170px;height:150px;margin:16px auto 8px}
+.box .b{position:absolute;bottom:0;left:15px;right:15px;height:100px;background:var(--redbg);border-radius:8px}
+.box .b::after,.box .l::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:22px;margin-left:-11px;background:var(--gold)}
+.box .l{position:absolute;top:22px;left:4px;right:4px;height:34px;background:#a3162e;border-radius:8px;transition:transform .7s cubic-bezier(.3,1.6,.5,1)}
+.box .bow{position:absolute;top:-2px;left:50%;width:60px;height:28px;margin-left:-30px;border:8px solid var(--gold);border-radius:50% 50% 0 0;border-bottom:0}
+.box.open .l{transform:translateY(-46px) rotate(-14deg)}
+.spin{font:800 clamp(28px,7vw,44px) Unbounded,sans-serif;color:var(--red);margin:6px 0}
+.wish{text-align:left;margin-top:16px;background:var(--soft);border-radius:16px;padding:16px}
+.wish ul{margin:6px 0 0;padding-left:20px}.wish p{margin:8px 0 0}
+.wish a{color:var(--red);font-weight:700;overflow-wrap:anywhere}
+.modal{position:fixed;inset:0;z-index:20;background:rgba(5,20,14,.62);display:grid;place-items:center;padding:16px}
+.sheet{background:var(--card);color:var(--ink);border-radius:22px;width:min(600px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;max-width:calc(100% - 32px)}
+footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 32px}
+@media(max-width:760px){.split{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.hero{padding-top:84px}.item{grid-template-columns:minmax(0,1fr) auto}.item input:nth-child(2){grid-column:1/-1;grid-row:2}.sheet{padding:18px}.modal{padding:8px}}
+@media(prefers-reduced-motion:reduce){.box .l{transition:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <svg class="garland" id="garland" viewBox="0 0 1200 90" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
+  <div class="hero-in">
+    <h1 id="hTitle">Тайный Санта</h1>
+    <p id="hSub">Сначала отправь свой вишлист. Потом получишь ссылку и откроешь подарок своим PIN-кодом. Кому ты даришь — знаешь только ты.</p>
+  </div>
+</header>
+
+<main>
+  <!-- УЧЕНИК -->
+  <div id="student" class="split">
+    <section class="card fields" id="stepWish">
+      <div><span class="step">Шаг 1</span><h2>Мой вишлист</h2><p class="lead">Заполни, придумай PIN и нажми «Получить код». Код отправь организатору в личку.</p></div>
+      <div><label for="mName">Имя и фамилия</label><input id="mName" autocomplete="off" placeholder="Как в списке класса"></div>
+      <div><label for="mPin">Придумай PIN — 4 цифры</label><input id="mPin" class="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••">
+        <p class="note" style="margin-top:6px">Запомни его! Без PIN подарок не откроется. Никому не говори.</p></div>
+      <div><label for="mPin2">Повтори PIN</label><input id="mPin2" class="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••"></div>
+      <div><label>Что хочется получить</label><div id="mItems"></div><button class="btn s" id="mAdd">+ Ещё желание</button></div>
+      <div><label for="mPinterest">Ссылка на доску Pinterest (если есть)</label><input id="mPinterest" placeholder="https://pinterest.com/…"></div>
+      <div><label for="mNote">Интересы и что НЕ дарить</label><textarea id="mNote" placeholder="Люблю аниме и рисование. Не дарите сладкое."></textarea></div>
+      <button class="btn g" id="mGen">Получить код вишлиста</button>
+      <div id="mOut"></div>
+    </section>
+
+    <section class="card center" id="stepGift">
+      <span class="step">Шаг 2</span><h2>Открыть подарок</h2>
+      <p class="lead" style="margin-inline:auto">Когда организатор пришлёт ссылку — открой её и введи свой PIN.</p>
+      <div class="box" id="giftBox" aria-hidden="true"><div class="b"></div><div class="l"><div class="bow"></div></div></div>
+      <div class="fields">
+        <div id="codeWrap"><label for="giftCode">Ссылка или код из сообщения</label><textarea id="giftCode" class="code" style="min-height:80px" placeholder="SANTA-…"></textarea></div>
+        <div><label for="giftPin">Твой PIN</label><input id="giftPin" class="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••"></div>
+      </div>
+      <div class="foot"><button class="btn p" id="giftGo">Открыть подарок</button></div>
+      <p class="note">Открывай, когда рядом никто не смотрит в экран.</p>
+    </section>
+  </div>
+
+  <!-- ОРГАНИЗАТОР -->
+  <div id="org" hidden>
+    <div class="split">
+      <section class="card fields">
+        <h2>Настройки</h2>
+        <div><label for="fTitle">Название</label><input id="fTitle" placeholder="Тайный Санта 8Б"></div>
+        <div><label for="fBudget">Бюджет подарка</label><input id="fBudget" placeholder="до 3 000 ₸"></div>
+        <div><label for="fDate">Когда обмен подарками</label><input id="fDate" placeholder="26 декабря, классный час"></div>
+        <p class="note">Учитель и ментор тоже участвуют как все: заполняют вишлист на шаге 1 со своим PIN.</p>
+      </section>
+      <section class="card">
+        <h2>Участники</h2>
+        <p class="lead">Вставьте коды вишлистов, которые прислали ученики. Можно сразу несколько.</p>
+        <textarea id="wCodes" class="code" style="margin-top:12px" placeholder="WISH-…"></textarea>
+        <div class="foot"><button class="btn g" id="wAdd">Добавить</button></div>
+        <div class="big" id="wCount"></div>
+        <ul class="list" id="wList"></ul>
+      </section>
+    </div>
+    <section class="card" style="margin-top:18px" id="drawCard"></section>
+  </div>
+</main>
+<footer><button class="btn link" id="roleBtn">Для организатора</button></footer>
+<div id="modal" class="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okUrl=u=>typeof u==='string'&&/^https:\/\/\S+$/.test(u);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let tt;function toast(m){const e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,3500)}
+function openModal(h){$('#sheet').innerHTML=h;$('#modal').hidden=false}
+function closeModal(){$('#modal').hidden=true;$('#sheet').innerHTML=''}
+function ask(text,ok){return new Promise(r=>{openModal(`<h2 style="font-size:20px">${esc(text)}</h2><div class="foot"><button class="btn" data-a="0">Отмена</button><button class="btn p" data-a="1">${esc(ok)}</button></div>`);
+  $('#sheet').onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;$('#sheet').onclick=null;closeModal();r(a.dataset.a==='1')}})}
+const BASE=location.href.split('#')[0];
+
+/* ================= ШИФРОВАНИЕ =================
+   Ученик: генерирует пару ключей ECDH. Закрытый ключ запирается его PIN (PBKDF2 → AES-GCM).
+   WISH-код = открытый ключ + запертый закрытый ключ + вишлист.
+   Жеребьёвка: для каждого дарителя имя получателя и его вишлист шифруются ОТКРЫТЫМ ключом дарителя.
+   Открыть может только тот, кто знает PIN. Пары нигде не сохраняются и не показываются. */
+const te=new TextEncoder(),td=new TextDecoder(),C=crypto.subtle,EC={name:'ECDH',namedCurve:'P-256'};
+const rand=n=>crypto.getRandomValues(new Uint8Array(n));
+const cat=(...a)=>{const o=new Uint8Array(a.reduce((s,x)=>s+x.length,0));let i=0;for(const x of a){o.set(x,i);i+=x.length}return o};
+const B62='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+function b62enc(bytes){let n=1n;for(const b of bytes)n=(n<<8n)|BigInt(b);let s='';while(n>0n){s=B62[Number(n%62n)]+s;n/=62n}return s}
+function b62dec(s){let n=0n;for(const c of s){const i=B62.indexOf(c);if(i<0)throw new Error('bad');n=n*62n+BigInt(i)}const o=[];while(n>0n){o.push(Number(n&255n));n>>=8n}o.reverse();if(o.shift()!==1)throw new Error('bad');return new Uint8Array(o)}
+const b64u=a=>btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const ub64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));
+async function zip(b,T){return new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new T('deflate-raw'))).arrayBuffer())}
+async function pack(o){let d=te.encode(JSON.stringify(o)),z=0;if(window.CompressionStream){try{d=await zip(d,CompressionStream);z=1}catch(e){}}return [z,d]}
+async function unpack(z,d){if(z)d=await zip(d,DecompressionStream);return JSON.parse(td.decode(d))}
+async function pinKey(pin,salt){const k=await C.importKey('raw',te.encode('santa:'+pin),'PBKDF2',false,['deriveKey']);return C.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+function decode(code,prefix){const c=String(code).replace(/\s+/g,'').replace(/^.*#/,'');const m=c.match(/^([A-Z]+)-([0-9A-Za-z]+)$/);
+  if(!m)throw new Error('format');if(m[1]!==prefix)throw new Error('wrong:'+m[1]);return b62dec(m[2])}
+// WISH: [2,z][pub65][salt16][iv12][encD48][body]
+async function makeWish(info,pin){
+  const kp=await C.generateKey(EC,true,['deriveKey']);
+  const pub=new Uint8Array(await C.exportKey('raw',kp.publicKey)),d=ub64u((await C.exportKey('jwk',kp.privateKey)).d);
+  const salt=rand(16),iv=rand(12),encD=new Uint8Array(await C.encrypt({name:'AES-GCM',iv},await pinKey(pin,salt),d));
+  const [z,body]=await pack(info);return 'WISH-'+b62enc(cat([2,z],pub,salt,iv,encD,body))}
+async function readWish(code){const a=decode(code,'WISH');if(a[0]!==2||a.length<144)throw new Error('bad');
+  return {pub:a.slice(2,67),lock:a.slice(67,143),info:await unpack(a[1],a.slice(143))}}
+// SANTA: [2,z][pub65][lock76][eph65][iv12][ct]
+async function makeGift(giver,payload){
+  const gp=await C.importKey('raw',giver.pub,EC,false,[]),eph=await C.generateKey(EC,true,['deriveKey']);
+  const ephPub=new Uint8Array(await C.exportKey('raw',eph.publicKey));
+  const k=await C.deriveKey({name:'ECDH',public:gp},eph.privateKey,{name:'AES-GCM',length:256},false,['encrypt']);
+  const iv=rand(12),[z,body]=await pack(payload),ct=new Uint8Array(await C.encrypt({name:'AES-GCM',iv},k,body));
+  return 'SANTA-'+b62enc(cat([2,z],giver.pub,giver.lock,ephPub,iv,ct))}
+async function openGift(code,pin){const a=decode(code,'SANTA');if(a[0]!==2||a.length<237)throw new Error('bad');
+  const pub=a.slice(2,67),salt=a.slice(67,83),iv1=a.slice(83,95),encD=a.slice(95,143),eph=a.slice(143,208),iv=a.slice(208,220),ct=a.slice(220);
+  let d;try{d=new Uint8Array(await C.decrypt({name:'AES-GCM',iv:iv1},await pinKey(pin,salt),encD))}catch(e){throw new Error('pin')}
+  const priv=await C.importKey('jwk',{kty:'EC',crv:'P-256',x:b64u(pub.slice(1,33)),y:b64u(pub.slice(33,65)),d:b64u(d),ext:true},EC,false,['deriveKey']);
+  const k=await C.deriveKey({name:'ECDH',public:await C.importKey('raw',eph,EC,false,[])},priv,{name:'AES-GCM',length:256},false,['decrypt']);
+  return unpack(a[1],new Uint8Array(await C.decrypt({name:'AES-GCM',iv},k,ct)))}
+const cleanItems=a=>(Array.isArray(a)?a:[]).filter(i=>i&&(i.t||i.u)).slice(0,12).map(i=>({t:String(i.t||'').slice(0,120),u:okUrl(i.u)?String(i.u).slice(0,300):''}));
+function rnd(n){return crypto.getRandomValues(new Uint32Array(1))[0]%n}
+// Один большой круг: каждый дарит следующему. Никто не дарит себе, каждый дарит ровно одному и получает ровно от одного.
+function circle(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a.map((g,i)=>[g,a[(i+1)%n]])}
+
+/* ================= УЧЕНИК ================= */
+let items=store.get('ss-items',[{t:'',u:''}]);
+function syncItems(){items=[...document.querySelectorAll('#mItems .item')].map(r=>({t:r.children[0].value.trim(),u:r.children[1].value.trim()}));store.set('ss-items',items)}
+function drawItems(){$('#mItems').innerHTML=items.map((i,k)=>`<div class="item"><input value="${esc(i.t)}" placeholder="Например: скетчбук A5"><input value="${esc(i.u)}" placeholder="Ссылка (необязательно)"><button class="btn s" data-rm="${k}" aria-label="Убрать">✕</button></div>`).join('')}
+const draft=store.get('ss-draft',{});['mName','mPinterest','mNote'].forEach(id=>{$('#'+id).value=draft[id]||''});drawItems();
+function wishHtml(w){const it=cleanItems(w.i);
+  if(!it.length&&!w.n&&!okUrl(w.p))return '<p class="note">Вишлист пустой — спроси у друзей, что ему(ей) нравится.</p>';
+  return (it.length?`<b>Хочет:</b><ul>${it.map(i=>`<li>${esc(i.t||'Ссылка')}${i.u?` — <a href="${esc(i.u)}" target="_blank" rel="noopener">открыть</a>`:''}</li>`).join('')}</ul>`:'')
+   +(okUrl(w.p)?`<p><b>Pinterest:</b> <a href="${esc(w.p)}" target="_blank" rel="noopener">${esc(w.p)}</a></p>`:'')+(w.n?`<p><b>Интересы и пожелания:</b> ${esc(w.n)}</p>`:'')}
+
+/* ================= ОРГАНИЗАТОР ================= */
+const org=store.get('ss-org',{title:'',budget:'',date:'',wishes:[],gifts:null});
+const saveOrg=()=>store.set('ss-org',org);
+let W=[];// разобранные вишлисты
+async function loadWishes(){W=[];for(const c of org.wishes){try{W.push({code:c,...await readWish(c)})}catch(e){}}renderOrg()}
+function renderOrg(){
+  $('#hTitle').textContent=org.title||'Тайный Санта';
+  const drawn=!!org.gifts;W.sort((a,b)=>String(a.info.nm).localeCompare(String(b.info.nm),'ru'));
+  $('#wCount').textContent=W.length?`Участников: ${W.length}`:'';
+  $('#wList').innerHTML=W.map((w,k)=>`<li><span><b>${esc(w.info.nm)}</b><small>Желаний: ${cleanItems(w.info.i).length}${w.info.n?' · есть пожелания':''}</small></span><button class="btn link" data-wdel="${k}" ${drawn?'disabled':''}>Убрать</button></li>`).join('');
+  $('#wAdd').disabled=drawn;$('#wCodes').disabled=drawn;
+  $('#drawCard').innerHTML=!drawn
+   ?`<h2>Жеребьёвка</h2><p class="lead">Все стоят в одном большом кругу в случайном порядке, и каждый дарит следующему. Поэтому никто не вытянет себя, каждый дарит ровно одному и получает ровно один подарок. Чётное или нечётное число — неважно. Пары никто не увидит, даже вы.</p>
+     <div class="foot" style="justify-content:flex-start"><button class="btn p" id="doDraw" ${W.length<3?'disabled':''}>Провести жеребьёвку</button></div>${W.length<3?'<p class="note">Нужно минимум 3 участника.</p>':''}`
+   :`<h2>Коды готовы</h2><p class="lead">Скопируйте сообщение и отправьте каждому в личку. Внутри — личная ссылка. Открыть её можно только своим PIN, поэтому пересланное сообщение чужой не откроет.</p>
+     <ul class="list">${org.gifts.map((g,k)=>`<li><b>${esc(g.name)}</b><span class="row">${g.sent?'<span class="note">отправлено</span>':''}<button class="btn s ${g.sent?'':'g'}" data-copy="${k}">Скопировать сообщение</button></span></li>`).join('')}</ul>
+     <div class="foot"><button class="btn" id="redraw">Сбросить и провести заново</button></div>`;
+}
+function msgFor(g){return `${org.title||'Тайный Санта'}\nПривет, ${g.name}! Вот твой секретный подарок.\n\n1) Открой ссылку:\n${BASE}#${g.code}\n2) Введи свой PIN — тот, что придумал(а) для вишлиста.\n\n${org.budget?'Бюджет: '+org.budget+'\n':''}${org.date?'Обмен подарками: '+org.date+'\n':''}Никому не показывай, кого вытянул(а)!`}
+['fTitle','fBudget','fDate'].forEach((id,i)=>{const k=['title','budget','date'][i];$('#'+id).value=org[k]||'';$('#'+id).addEventListener('change',e=>{org[k]=e.target.value.trim().slice(0,80);saveOrg();renderOrg()})});
+
+/* ================= режимы ================= */
+let role='student';
+function setRole(r){role=r;$('#student').hidden=r!=='student';$('#org').hidden=r!=='org';$('#roleBtn').textContent=r==='org'?'Вернуться на страницу ученика':'Для организатора';
+  $('#hSub').textContent=r==='org'?'Страница организатора: соберите вишлисты, проведите жеребьёвку и разошлите личные ссылки.':'Сначала отправь свой вишлист. Потом получишь ссылку и откроешь подарок своим PIN-кодом. Кому ты даришь — знаешь только ты.';
+  if(r==='org')loadWishes();else $('#hTitle').textContent='Тайный Санта';scrollTo(0,0)}
+function checkHash(){if(!/^#SANTA-[0-9A-Za-z]+$/.test(location.hash))return;setRole('student');$('#giftCode').value=location.hash.slice(1);$('#codeWrap').hidden=true;
+  $('#stepGift').style.order=-1;$('#student').prepend($('#stepGift'));$('#giftPin').focus()}
+
+/* ================= события ================= */
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.id==='roleBtn'){setRole(role==='org'?'student':'org');return}
+  if(t.id==='mAdd'){syncItems();items.push({t:'',u:''});drawItems();const f=document.querySelectorAll('#mItems .item');f[f.length-1].children[0].focus();return}
+  if(t.dataset.rm){syncItems();items.splice(+t.dataset.rm,1);if(!items.length)items.push({t:'',u:''});drawItems();store.set('ss-items',items);return}
+  if(t.id==='mGen'){syncItems();const nm=$('#mName').value.trim(),p1=$('#mPin').value,p2=$('#mPin2').value,pin=$('#mPinterest').value.trim();
+    if(!nm){toast('Напиши имя и фамилию');$('#mName').focus();return}
+    if(!/^\d{4,8}$/.test(p1)){toast('PIN — это 4 цифры');$('#mPin').focus();return}
+    if(p1!==p2){toast('PIN не совпадает — введи ещё раз');$('#mPin2').value='';$('#mPin2').focus();return}
+    if(pin&&!okUrl(pin)){toast('Ссылка Pinterest должна начинаться с https://');return}
+    t.disabled=true;t.textContent='Шифрую…';
+    try{const code=await makeWish({nm:nm.slice(0,60),i:cleanItems(items),p:pin,n:$('#mNote').value.trim().slice(0,500)},p1);
+      $('#mOut').innerHTML=`<div class="warn"><b>Готово!</b> Отправь этот код организатору в личку. Твой PIN никому не говори.</div><textarea id="mCode" class="code" readonly style="margin-top:10px">${esc(code)}</textarea><div class="foot"><button class="btn p" id="mCopy">Скопировать код</button></div>`;
+      $('#mPin').value='';$('#mPin2').value='';$('#mOut').scrollIntoView({behavior:'smooth',block:'center'})}
+    catch(err){toast('Не получилось — обнови браузер или открой в Chrome/Safari')}
+    t.disabled=false;t.textContent='Получить код вишлиста';return}
+  if(t.id==='mCopy'){try{await navigator.clipboard.writeText($('#mCode').value);toast('Код скопирован')}catch(err){$('#mCode').select();toast('Выдели код и скопируй вручную')}return}
+  if(t.id==='giftGo'){const code=$('#giftCode').value,pin=$('#giftPin').value;
+    if(!code.trim()){toast('Вставь ссылку или код из сообщения');return}if(!pin){toast('Введи свой PIN');$('#giftPin').focus();return}
+    t.disabled=true;t.textContent='Открываю…';
+    try{const g=await openGift(code,pin);$('#giftPin').value='';$('#giftBox').classList.add('open');
+      setTimeout(()=>openModal(`<div class="center"><p class="lead" style="margin:0 auto">${esc(g.g)}, ты Тайный Санта для</p><div class="spin">${esc(g.r)}</div>
+       <p class="note">${g.b?'Бюджет: '+esc(g.b)+'. ':''}${g.d?'Обмен: '+esc(g.d)+'.':''} Никому не говори и не показывай экран!</p><div class="wish">${wishHtml(g)}</div>
+       <div class="foot"><button class="btn g" id="hide">Запомнил(а) — скрыть</button></div></div>`),matchMedia('(prefers-reduced-motion: reduce)').matches?0:700)}
+    catch(err){const m=String(err&&err.message);toast(m==='pin'?'PIN не подходит. Это точно твоя ссылка?':m==='wrong:WISH'?'Это код вишлиста — его нужно отправить организатору':'Ссылка не подходит — скопируй её целиком')}
+    t.disabled=false;t.textContent='Открыть подарок';return}
+  if(t.id==='hide'){closeModal();$('#giftBox').classList.remove('open');return}
+  if(t.id==='wAdd'){const codes=$('#wCodes').value.match(/WISH-[0-9A-Za-z]+/g)||[];if(!codes.length){toast('Не нашёл кодов WISH-…');return}
+    let add=0,upd=0,bad=0;for(const c of codes){try{const w=await readWish(c),nm=String(w.info.nm||'').trim().toLowerCase();
+      const k=W.findIndex(x=>String(x.info.nm).trim().toLowerCase()===nm);if(k>=0){W[k]={code:c,...w};upd++}else{W.push({code:c,...w});add++}}catch(err){bad++}}
+    org.wishes=W.map(w=>w.code);saveOrg();$('#wCodes').value='';renderOrg();
+    toast(`Добавлено: ${add}${upd?', обновлено: '+upd:''}${bad?', не прочитано: '+bad:''}`);return}
+  if(t.dataset.wdel){if(!await ask(`Убрать ${W[+t.dataset.wdel].info.nm}?`,'Убрать'))return;W.splice(+t.dataset.wdel,1);org.wishes=W.map(w=>w.code);saveOrg();renderOrg();return}
+  if(t.id==='doDraw'){t.disabled=true;t.textContent='Шифрую…';
+    try{const gifts=[];for(const [g,r] of circle(W.length)){const R=W[r].info;
+        gifts.push({name:W[g].info.nm,code:await makeGift(W[g],{g:W[g].info.nm,r:R.nm,i:R.i,p:R.p,n:R.n,b:org.budget,d:org.date})})}
+      gifts.sort((a,b)=>String(a.name).localeCompare(String(b.name),'ru'));org.gifts=gifts;saveOrg();renderOrg();toast('Готово! Пары зашифрованы')}
+    catch(err){toast('Не получилось — обновите браузер');renderOrg()}return}
+  if(t.id==='redraw'){if(await ask('Сбросить жеребьёвку? Все старые ссылки перестанут быть актуальными — придётся разослать новые.','Сбросить')){org.gifts=null;saveOrg();renderOrg()}return}
+  if(t.dataset.copy){const g=org.gifts[+t.dataset.copy],m=msgFor(g);try{await navigator.clipboard.writeText(m);g.sent=true;saveOrg();renderOrg();toast('Скопировано — отправьте '+g.name+' в личку')}
+    catch(err){openModal(`<h2 style="font-size:20px">Скопируйте вручную</h2><textarea readonly class="code" style="min-height:220px">${esc(m)}</textarea><div class="foot"><button class="btn g" id="hide">Готово</button></div>`);g.sent=true;saveOrg();renderOrg()}return}
+});
+document.addEventListener('input',e=>{if(['mName','mPinterest','mNote'].includes(e.target.id)){const d=store.get('ss-draft',{});d[e.target.id]=e.target.value;store.set('ss-draft',d)}if(e.target.closest('#mItems'))syncItems();
+  if(e.target.classList.contains('pin'))e.target.value=e.target.value.replace(/\D/g,'')});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='giftPin')$('#giftGo').click()});
+
+/* ================= гирлянда и снег ================= */
+{const cols=['#c41e3a','#e9b949','#ffffff','#3fb37a','#e9b949'];let h='<path d="M-10 18 Q150 70 300 22 T600 22 T900 22 T1210 18" fill="none" stroke="#062a1e" stroke-width="3"/>';
+ for(let i=0;i<24;i++){const x=i*52+14,y=22+Math.abs(Math.sin((x/300)*Math.PI))*26;h+=`<line x1="${x}" y1="${y-8}" x2="${x}" y2="${y+2}" stroke="#062a1e" stroke-width="2"/><circle cx="${x}" cy="${y+12}" r="10" fill="${cols[i%5]}"/><circle cx="${x-3}" cy="${y+9}" r="3" fill="#fff" opacity=".55"/>`}
+ $('#garland').innerHTML=h}
+{const c=$('#snow'),x=c.getContext('2d');let Wd,H,fl=[];const ro=new ResizeObserver(()=>{Wd=c.width=c.clientWidth;H=c.height=c.clientHeight;fl=Array.from({length:Math.round(Wd/14)},()=>({x:Math.random()*Wd,y:Math.random()*H,r:Math.random()*2.2+.8,s:Math.random()*.5+.25,o:Math.random()*6}))});ro.observe(c);
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const step=t=>{x.clearRect(0,0,Wd,H);x.fillStyle='rgba(255,255,255,.85)';for(const f of fl){if(!still){f.y+=f.s;f.x+=Math.sin(t/1400+f.o)*.3;if(f.y>H+4){f.y=-4;f.x=Math.random()*Wd}}x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()}if(!still)requestAnimationFrame(step)};requestAnimationFrame(step)}
+
+if(!window.crypto||!crypto.subtle){toast('Открой сайт в Chrome или Safari по ссылке https://')}
+checkHash();addEventListener('hashchange',checkHash);
+}
+</script>
+</body>
+</html>
